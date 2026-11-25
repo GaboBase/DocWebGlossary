@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="DocWeb MultiGlossary Companion Logo">
+  <defs>
+    <linearGradient id="dwg-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <linearGradient id="dwg-accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="48" fill="url(#dwg-bg)"/>
+  <circle cx="128" cy="128" r="74" fill="none" stroke="url(#dwg-accent)" stroke-width="6" stroke-dasharray="10 8" opacity="0.85"/>
+  <line x1="128" y1="54" x2="72" y2="158" stroke="#38bdf8" stroke-width="4" opacity="0.8"/>
+  <line x1="128" y1="54" x2="184" y2="158" stroke="#818cf8" stroke-width="4" opacity="0.8"/>
+  <line x1="72" y1="158" x2="184" y2="158" stroke="#34d399" stroke-width="4" opacity="0.8"/>
+  <circle cx="128" cy="54" r="14" fill="#38bdf8" stroke="#f8fafc" stroke-width="3"/>
+  <circle cx="72" cy="158" r="14" fill="#818cf8" stroke="#f8fafc" stroke-width="3"/>
+  <circle cx="184" cy="158" r="14" fill="#34d399" stroke="#f8fafc" stroke-width="3"/>
+  <rect x="92" y="106" width="72" height="36" rx="10" fill="#0f172a" stroke="#e2e8f0" stroke-width="2.5"/>
+  <text x="128" y="130" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="20" font-weight="800" fill="#f8fafc" text-anchor="middle" letter-spacing="1.5">DWG</text>
+  <text x="128" y="218" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#cbd5e1" text-anchor="middle" letter-spacing="1">9 DOMAINS · 317</text>
+</svg>
