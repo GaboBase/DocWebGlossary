@@ -297,12 +297,19 @@ function runMcpStdioSmoke(targetDir, pluginName, serverKey, targetLabel) {
         child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 8, method: 'tools/call', params: { name: 'dwg_verify_catalog', arguments: { workspace_dir: ROOT } } }) + '\n');
         child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 9, method: 'resources/list', params: {} }) + '\n');
         child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 10, method: 'resources/read', params: { uri: 'dwg://catalog/summary.json' } }) + '\n');
+        child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 11, method: 'tools/call', params: { name: 'dwg_orient_prompt', arguments: { product: 'constructor' } } }) + '\n');
+        child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 12, method: 'tools/call', params: { name: 'dwg_orient_prompt', arguments: { product: '__proto__' } } }) + '\n');
+        child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 13, method: 'tools/call', params: { name: 'dwg_orient_prompt', arguments: { product: 'text-to-video-diffusion' } } }) + '\n');
+        child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 14, method: 'tools/call', params: { name: 'dwg_search_terms', arguments: { query: 'montaje', limit: null } } }) + '\n');
+        child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 15, method: 'tools/call', params: { name: 'dwg_list_domains', arguments: 'bad-string' } }) + '\n');
       }
 
       if (
         responses.has(1) && responses.has(2) && responses.has(3) &&
         responses.has(4) && responses.has(5) && responses.has(6) &&
-        responses.has(7) && responses.has(8) && responses.has(9) && responses.has(10)
+        responses.has(7) && responses.has(8) && responses.has(9) &&
+        responses.has(10) && responses.has(11) && responses.has(12) &&
+        responses.has(13) && responses.has(14) && responses.has(15)
       ) {
         clearTimeout(timer);
 
@@ -369,6 +376,24 @@ function runMcpStdioSmoke(targetDir, pluginName, serverKey, targetLabel) {
         const resReadText = responses.get(10)?.result?.contents?.[0]?.text || '';
         if (!resReadText.includes('DOCWEB MULTIGLOSSARY')) {
           errors.push(`[${targetLabel}] resources/read returned unexpected catalog summary`);
+        }
+
+        if (responses.get(11)?.result?.isError !== true) {
+          errors.push(`[${targetLabel}] dwg_orient_prompt("constructor") must fail with isError: true`);
+        }
+        if (responses.get(12)?.result?.isError !== true) {
+          errors.push(`[${targetLabel}] dwg_orient_prompt("__proto__") must fail with isError: true`);
+        }
+        const t2vPayload = responses.get(13)?.result?.structuredContent;
+        if (responses.get(13)?.result?.isError !== false || t2vPayload?.product !== 'text-to-video-diffusion') {
+          errors.push(`[${targetLabel}] dwg_orient_prompt("text-to-video-diffusion") failed`);
+        }
+        const nullLimitPayload = responses.get(14)?.result?.structuredContent;
+        if (!nullLimitPayload || nullLimitPayload.returnedCount !== 25) {
+          errors.push(`[${targetLabel}] dwg_search_terms(limit: null) expected default returnedCount 25, got ${nullLimitPayload?.returnedCount}`);
+        }
+        if (responses.get(15)?.error?.code !== -32602) {
+          errors.push(`[${targetLabel}] tools/call with non-object arguments must return -32602`);
         }
 
         // Verify clean EOF draining when stdin closes

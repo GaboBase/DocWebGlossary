@@ -248,7 +248,7 @@ const TOOL_DEFINITIONS = [
       properties: {
         product: {
           type: 'string',
-          description: 'Target product ID (e.g., "trailer", "storyboard", "software-architecture-spec", "text-to-video"). Call dwg_list_products to discover all 33 IDs.'
+          description: 'Target product ID (e.g., "trailer", "storyboard", "software-architecture-spec", "text-to-video-diffusion"). Call dwg_list_products to discover all 33 IDs.'
         },
         attributes: {
           type: 'object',
@@ -327,7 +327,11 @@ function handleListDomains(args) {
 function handleSearchTerms(args) {
   const query = typeof args?.query === 'string' ? args.query : '';
   const category = typeof args?.category === 'string' && args.category.trim() ? args.category.trim() : null;
-  const rawLimit = args?.limit !== undefined ? Number(args.limit) : 25;
+  const hasExplicitLimit =
+    args?.limit !== undefined &&
+    args?.limit !== null &&
+    (typeof args.limit === 'number' || (typeof args.limit === 'string' && args.limit.trim() !== ''));
+  const rawLimit = hasExplicitLimit ? Number(args.limit) : 25;
   const limit = Number.isFinite(rawLimit) ? Math.min(Math.max(Math.trunc(rawLimit), 1), 200) : 25;
 
   let glossaryFilter = null;
@@ -374,6 +378,9 @@ function handleGetTerm(args) {
   }
 
   let term = id ? RUNTIME.engine.getTerm(id) : null;
+  if (term && domain && term.glossaryId !== domain) {
+    term = null;
+  }
   if (!term) {
     const lookupSlug = (slug || id).toLowerCase();
     const candidates = RUNTIME.engine.getAllTerms().filter((t) => {
@@ -437,9 +444,11 @@ function handleOrientPrompt(args) {
     };
   }
 
-  const productDef = RUNTIME.PromptOrientator.getProduct(productId);
+  const products = RUNTIME.PromptOrientator.products || {};
+  const hasOwnProduct = Object.prototype.hasOwnProperty.call(products, productId);
+  const productDef = hasOwnProduct ? products[productId] : null;
   if (!productDef) {
-    const validIds = Object.keys(RUNTIME.PromptOrientator.products || {});
+    const validIds = Object.keys(products);
     return {
       isError: true,
       payload: {
@@ -449,9 +458,14 @@ function handleOrientPrompt(args) {
     };
   }
 
-  const userAttrs = args?.attributes && typeof args.attributes === 'object' && !Array.isArray(args.attributes)
+  const rawAttrs = args?.attributes && typeof args.attributes === 'object' && !Array.isArray(args.attributes)
     ? args.attributes
     : {};
+  const userAttrs = Object.create(null);
+  for (const [k, v] of Object.entries(rawAttrs)) {
+    if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+    if (v !== undefined && v !== null) userAttrs[k] = String(v);
+  }
   const spec = RUNTIME.PromptOrientator.buildSpecification(productId, userAttrs);
   return {
     isError: false,
@@ -498,10 +512,16 @@ function handleVerifyCatalog(args) {
         const wsSourceRaw = {};
         const missingFiles = [];
 
+        const wsRootPrefix = wsDir.endsWith(path.sep) ? wsDir : wsDir + path.sep;
         for (const g of wsCatalog.canonicalGlossaries || []) {
-          const termsPath = path.resolve(wsDir, g.dataPath);
-          const metaPath = path.resolve(wsDir, g.metadataPath);
-          if (!fs.existsSync(termsPath) || !fs.existsSync(metaPath)) {
+          const termsPath = path.resolve(wsDir, String(g.dataPath || ''));
+          const metaPath = path.resolve(wsDir, String(g.metadataPath || ''));
+          if (
+            !termsPath.startsWith(wsRootPrefix) ||
+            !metaPath.startsWith(wsRootPrefix) ||
+            !fs.existsSync(termsPath) ||
+            !fs.existsSync(metaPath)
+          ) {
             missingFiles.push(g.id);
             continue;
           }
@@ -640,11 +660,16 @@ async function processMessage(msg) {
 
     case 'tools/call': {
       const toolName = msg.params?.name;
-      const toolArgs = msg.params?.arguments || {};
+      const rawArgs = msg.params?.arguments;
       if (typeof toolName !== 'string') {
         sendError(msg.id, -32602, 'Invalid params: tool name required');
         return;
       }
+      if (rawArgs !== undefined && rawArgs !== null && (typeof rawArgs !== 'object' || Array.isArray(rawArgs))) {
+        sendError(msg.id, -32602, 'Invalid params: tool arguments must be an object');
+        return;
+      }
+      const toolArgs = rawArgs || {};
       const res = await handleToolCall(toolName, toolArgs);
       if (!res) {
         sendError(msg.id, -32601, `Unknown tool: ${toolName}`);

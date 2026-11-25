@@ -30,7 +30,7 @@ Use this skill to consult **DocWeb MultiGlossary** read-only from any supported 
    - Call `dwg_search_terms` across relevant domains (e.g. `["audiovisual-production", "generative-ai-media"]` or `["software-engineering-ontology", "agent-architecture", "rag-and-vector-knowledge"]`).
    - Call `dwg_get_term` on top matches to inspect exact `aiPromptGuidance.promptTokens` and bidirectional `relations`.
 2. **Generate Technical Specifications**:
-   - Call `dwg_list_products` to find the target product ID (`trailer`, `storyboard`, `software-architecture-spec`, `text-to-video`, etc.).
+   - Call `dwg_list_products` to find the target product ID (`trailer`, `storyboard`, `software-architecture-spec`, `text-to-video-diffusion`, etc.).
    - Call `dwg_orient_prompt` with customized `attributes` (`aspectRatio`, `resolution`, `style`, `architecturePattern`, etc.).
 3. **Audit Catalog Integrity**:
    - Call `dwg_verify_catalog` (optionally passing `workspace_dir`) to confirm SHA-256 `78fa723ffc0d...` parity across all 9 domains and 317 terms without modifying any file.
