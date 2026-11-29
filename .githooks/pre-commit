@@ -1,0 +1,18 @@
+#!/bin/sh
+exec node -e '
+const { spawnSync } = require("node:child_process");
+
+for (const args of [["run", "build"], ["test"]]) {
+  const result = spawnSync("npm", args, {
+    stdio: "inherit",
+    shell: process.platform === "win32",
+  });
+  if (result.error) {
+    console.error(`pre-commit: ${result.error.message}`);
+    process.exit(1);
+  }
+  if (result.status !== 0) {
+    process.exit(result.status === null ? 1 : result.status);
+  }
+}
+'
