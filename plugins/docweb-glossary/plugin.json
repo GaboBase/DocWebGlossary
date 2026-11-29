@@ -1,0 +1,29 @@
+{
+  "name": "docweb-glossary",
+  "displayName": "DocWeb MultiGlossary Companion",
+  "version": "1.0.0",
+  "description": "Companion plugin read-only (zero dependencies) for DocWeb MultiGlossary: queries 9 ontological domains (317 canonical terms), cross-domain provenance, Schema.org JSON-LD, 33-product AI prompt orientation, and SHA-256 catalog verification without mutating the standalone file:// web SPA.",
+  "logo": "assets/logo.svg",
+  "homepage": "https://github.com/GaboBase/DocWebGlosary",
+  "repository": "https://github.com/GaboBase/DocWebGlosary",
+  "author": {
+    "name": "DocWeb Team"
+  },
+  "license": "MIT",
+  "keywords": [
+    "docweb",
+    "glossary",
+    "ontology",
+    "json-ld",
+    "prompt-orientator",
+    "audiovisual",
+    "software-engineering",
+    "offline-first",
+    "read-only"
+  ],
+  "suggestedPrompts": [
+    "List all 9 DocWeb MultiGlossary domains and verify the catalog SHA-256 integrity fingerprint via dwg_list_domains and dwg_verify_catalog.",
+    "Search DocWeb MultiGlossary cross-domain terms for 'diffusion' or 'hexagonal' using dwg_search_terms and inspect provenance and JSON-LD with dwg_get_term.",
+    "Generate a structured AI prompt specification for 'trailer' or 'software-architecture-spec' using dwg_orient_prompt without modifying any repository files."
+  ]
+}

@@ -3,6 +3,10 @@ node_modules/
 dist/
 *.zip
 
+# Variables de entorno y secretos locales
+.env
+.env.*
+
 # Entornos y artefactos de desarrollo / agentes
 .agents/
 .cache/

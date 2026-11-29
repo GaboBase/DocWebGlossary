@@ -1,0 +1,10 @@
+{
+  "name": "docweb-glossary-companion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero-dependency read-only companion plugin and stdio MCP server (dwg) for DocWeb MultiGlossary.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
